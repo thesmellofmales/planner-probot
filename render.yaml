@@ -16,21 +16,11 @@ services:
       - key: EXCEL_FILE
         value: Планер_July_2026.xlsx
       - key: AI_PROVIDER
-        value: openai
-      - key: AI_MODEL
-        value: gpt-4o-mini
+        value: disabled
       - key: PYTHON_VERSION
         value: 3.11
     healthCheckPath: /health
     autoDeploy: true
-
-  - type: cron
-    name: planner-export-csv
-    runtime: python
-    plan: free
-    schedule: "0 0 * * 0"
-    buildCommand: pip install -r requirements.txt
-    startCommand: python -c "from powerbi.exporter import PowerBiExporter; e = PowerBiExporter('Планер_July_2026.xlsx'); e.export_all()"
 
 databases:
   - name: planner-db

@@ -12,7 +12,7 @@ _project_root = Path(__file__).resolve().parent.parent
 if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
-from openpyxl import load_workbook
+from openpyxl import load_workbook, Workbook
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
 from telegram.constants import ParseMode
 from telegram.ext import (
@@ -149,10 +149,27 @@ class PlannerDB:
 
     def _load(self):
         if not Path(self.filepath).exists():
-            raise FileNotFoundError(f"File not found: {self.filepath}")
+            logger.warning(f"File not found, creating empty: {self.filepath}")
+            self._create_empty()
+            return
         self.wb = load_workbook(self.filepath)
         self.ws = self.wb.active
         logger.info(f"Excel loaded: {self.filepath}")
+
+    def _create_empty(self):
+        self.wb = Workbook()
+        self.ws = self.wb.active
+        self.ws.title = "Планер"
+        self.ws.cell(row=1, column=1, value="Привычка")
+        for d in range(1, 32):
+            self.ws.cell(row=2, column=d + 1, value=d)
+        self.ws.cell(row=27, column=1, value="БАЛАНС")
+        self.ws.cell(row=27, column=2, value=0)
+        self.ws.cell(row=111, column=1, value="Дата")
+        self.ws.cell(row=111, column=2, value="Оценка")
+        self.ws.cell(row=111, column=3, value="Комментарий")
+        self._save()
+        logger.info(f"Empty Excel created: {self.filepath}")
 
     def _save(self):
         self.wb.save(self.filepath)
@@ -286,12 +303,8 @@ def update_quests_for_user(telegram_id: int):
         logger.error(f"Quest update error: {e}")
 
 
-db = None
-try:
-    db = PlannerDB(EXCEL_FILE)
-    logger.info(f"DB initialized: {EXCEL_FILE}")
-except FileNotFoundError as e:
-    logger.error(str(e))
+db = PlannerDB(EXCEL_FILE)
+logger.info(f"DB initialized: {EXCEL_FILE}")
 
 
 async def start(update, context):
@@ -759,12 +772,6 @@ def main():
         print("ERROR: BOT_TOKEN not set")
         print("Create bot: @BotFather -> /newbot")
         print("Add to .env: BOT_TOKEN=...")
-        print("=" * 50)
-        return
-    if not db:
-        print("=" * 50)
-        print(f"ERROR: Excel file not found: {EXCEL_FILE}")
-        print("Run: python cli.py --year 2026 --month 7")
         print("=" * 50)
         return
 
