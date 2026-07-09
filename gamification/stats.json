@@ -1,0 +1,44 @@
+{
+  "test_user": {
+    "user_id": "test_user",
+    "xp": 20,
+    "level": 1,
+    "coins": 10,
+    "total_habits": 1,
+    "current_streak": 1,
+    "best_streak": 1,
+    "total_finance": 0,
+    "total_mood": 0,
+    "achievements": [
+      "first_step"
+    ]
+  },
+  "test": {
+    "user_id": "test",
+    "xp": 20,
+    "level": 1,
+    "coins": 10,
+    "total_habits": 1,
+    "current_streak": 1,
+    "best_streak": 1,
+    "total_finance": 0,
+    "total_mood": 0,
+    "achievements": [
+      "first_step"
+    ]
+  },
+  "304550609": {
+    "user_id": "304550609",
+    "xp": 20,
+    "level": 1,
+    "coins": 10,
+    "total_habits": 1,
+    "current_streak": 1,
+    "best_streak": 1,
+    "total_finance": 0,
+    "total_mood": 0,
+    "achievements": [
+      "first_step"
+    ]
+  }
+}

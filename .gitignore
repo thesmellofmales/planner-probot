@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+token.json
+credentials.json
+integrations/*.json
+*.xlsx
+logs/
+data/
+venv/
+.venv/
