@@ -163,6 +163,8 @@ class PlannerDB:
         self.ws.cell(row=1, column=1, value="Привычка")
         for d in range(1, 32):
             self.ws.cell(row=2, column=d + 1, value=d)
+        for i, name in enumerate(["Зарядка", "Чтение", "Медитация", "Вода 2л"]):
+            self.ws.cell(row=3 + i, column=1, value=name)
         self.ws.cell(row=27, column=1, value="БАЛАНС")
         self.ws.cell(row=27, column=2, value=0)
         self.ws.cell(row=111, column=1, value="Дата")
@@ -364,6 +366,18 @@ async def habit_start(update, context):
         await update.message.reply_text(T["excel_missing"])
         return ConversationHandler.END
     habits = db.get_habits()
+    if not habits:
+        try:
+            from bot.habits_crud import get_user_id as get_pg_user_id, get_habits as get_pg_habits
+            uid = get_pg_user_id(update.effective_user.id)
+            if uid:
+                pg_h = get_pg_habits(uid)
+                for i, h in enumerate(pg_h):
+                    db.ws.cell(row=3 + i, column=1, value=h.name)
+                db._save()
+                habits = db.get_habits()
+        except Exception as e:
+            logger.warning(f"Failed to sync habits from PG: {e}")
     keyboard = [[KeyboardButton(f"{i+1}. {h['name']}")] for i, h in enumerate(habits)]
     keyboard.append([KeyboardButton(T["back"])])
     context.user_data["habits"] = habits
